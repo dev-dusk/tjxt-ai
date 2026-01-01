@@ -1,0 +1,26 @@
+spring:
+  cloud:
+    nacos:
+      server-addr: 115.190.238.227:8848 # nacos注册中心
+      username: nacos
+      password: nacos
+      discovery:
+        group: DEFAULT_GROUP
+        ip: 192.168.150.1
+      config:
+        group: DEFAULT_GROUP
+        file-extension: yaml
+  config:
+    import:
+      - optional:nacos:${spring.application.name}.yaml?refreshEnabled=true # 导入本服务的配置
+      - optional:nacos:shared-spring.yaml?refreshEnabled=true # 共享spring配置
+      - optional:nacos:shared-redis.yaml?refreshEnabled=true # 共享redis配置
+      - optional:nacos:shared-mybatis.yaml?refreshEnabled=true # 共享mybatis配置
+      - optional:nacos:shared-logs.yaml?refreshEnabled=true # 共享日志配置
+      - optional:nacos:shared-feign.yaml?refreshEnabled=true # 共享feign配置
+      - optional:nacos:shared-mq.yaml?refreshEnabled=true # 共享MQ配置
+      - optional:nacos:shared-seata.yaml?refreshEnabled=true # 共享seata配置
+      - optional:nacos:shared-xxljob.yaml?refreshEnabled=true # 共享xxljob配置
+logging:
+  level:
+    com.tianji: debug
