@@ -1,4 +1,4 @@
-package com.tianji.tjaigc;
+package com.tianji.aigc;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

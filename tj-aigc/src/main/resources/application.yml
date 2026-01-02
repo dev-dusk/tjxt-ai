@@ -2,6 +2,8 @@ server:
   port: 8094  #端口
   tomcat:
     uri-encoding: UTF-8   #服务编码
+  servlet:
+    context-path: /ais
 spring:
   profiles:
     active: local
@@ -25,3 +27,10 @@ tj:
       enable: true
   jdbc:
     database: tj_aigc #指定使用的数据库名
+  ai:
+    prompt:
+      system:
+        chat:
+          data-id: system-chat-message.txt
+          group: DEFAULT_GROUP
+          timeout-ms: 30000

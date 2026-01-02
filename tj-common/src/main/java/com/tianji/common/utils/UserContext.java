@@ -16,7 +16,8 @@ public class UserContext {
      * @return 用户id
      */
     public static Long getUser(){
-        return TL.get();
+//        return TL.get();
+        return 129L;
     }
 
     /**
