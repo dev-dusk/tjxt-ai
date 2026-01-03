@@ -1,8 +1,12 @@
 package com.tianji.aigc.utils;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.json.JSONUtil;
 import com.tianji.aigc.domain.memory.RedisMessage;
+import com.tianji.aigc.tools.Constant;
+import com.tianji.aigc.tools.ToolResultHolder;
 import org.springframework.ai.chat.messages.*;
 
 /**
@@ -22,6 +26,15 @@ public class MessageUtil {
         redisMessage.setTextContent(message.getText());
         if (message instanceof AssistantMessage assistantMessage) {
             redisMessage.setToolCalls(assistantMessage.getToolCalls());
+            // 通过 messageId 获取 requestId，再通过 requestId 获取参数列表，如果有，就存储起来
+            // 最后，删除 messageId 对应的数
+            String messagesId = Convert.toStr(assistantMessage.getMetadata().get(Constant.ID));
+            String requestId = Convert.toStr(ToolResultHolder.get(messagesId, Constant.REQUEST_ID));
+            var params = ToolResultHolder.get(requestId);
+            if (CollUtil.isNotEmpty(params)) {
+                redisMessage.setParams(params);
+            }
+            ToolResultHolder.remove(requestId);
         }
 
         if (message instanceof ToolResponseMessage toolResponseMessage) {
@@ -49,7 +62,9 @@ public class MessageUtil {
                 return new UserMessage(redisMessage.getTextContent(), redisMessage.getMedia(), redisMessage.getMetadata());
             }
             case ASSISTANT -> {
-                return new AssistantMessage(redisMessage.getTextContent(), redisMessage.getMetadata(), redisMessage.getToolCalls());
+//                return new AssistantMessage(redisMessage.getTextContent(), redisMessage.getMetadata(), redisMessage.getToolCalls());
+                return new MyAssistantMessage(redisMessage.getTextContent(), redisMessage.getMetadata(),
+                        redisMessage.getToolCalls(), redisMessage.getParams());
             }
             case TOOL -> {
                 return new ToolResponseMessage(redisMessage.getToolResponses(), redisMessage.getMetadata());

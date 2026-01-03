@@ -1,5 +1,6 @@
 package com.tianji.api.dto.course;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -29,12 +30,14 @@ public class CourseBaseInfoDTO {
     private Long creater;
 
     @Schema(description = "创建时间", example = "2022-07-11T11:59:00")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
 
     @Schema(description = "封面url", example = "http://example.com/cover.jpg")
     private String coverUrl;
 
     @Schema(description = "更新时间", example = "2022-07-11T11:59:00")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
 
     @Schema(description = "更新人名称", example = "李四")
@@ -73,9 +76,13 @@ public class CourseBaseInfoDTO {
     private Integer price;
 
     @Schema(description = "购买有效期开始", example = "2022-07-11T11:59:00")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+
     private LocalDateTime purchaseStartTime;
 
     @Schema(description = "购买有效期结束", example = "2023-07-11T11:59:00")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+
     private LocalDateTime purchaseEndTime;
 
     @Schema(description = "有效期", example = "12")

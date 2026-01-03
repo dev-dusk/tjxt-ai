@@ -1,0 +1,17 @@
+package com.tianji.aigc.tools;
+
+public interface Constant {
+
+    String REQUEST_ID = "requestId";
+    String STOP = "STOP";
+    String ID = "id";
+
+    interface Tools {
+        String QUERY_COURSE_BY_ID = "根据课程id查询课程详细信息";
+    }
+
+    interface ToolParams {
+        String COURSE_ID = "课程id";
+    }
+
+}

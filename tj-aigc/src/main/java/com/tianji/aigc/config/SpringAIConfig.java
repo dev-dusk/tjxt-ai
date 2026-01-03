@@ -1,5 +1,6 @@
 package com.tianji.aigc.config;
 
+import com.tianji.aigc.tools.CourseTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
@@ -20,9 +21,11 @@ public class SpringAIConfig {
     @Bean
     public ChatClient chatClient(ChatClient.Builder chatClientBuilder,
                                  Advisor loggerAdvisor,
-                                 Advisor messageChatMemoryAdvisor) {
+                                 Advisor messageChatMemoryAdvisor,
+                                 CourseTools courseTools) {
         return chatClientBuilder
                 .defaultAdvisors(loggerAdvisor, messageChatMemoryAdvisor)
+                .defaultTools(courseTools)
                 .build();
     }
 
@@ -48,7 +51,6 @@ public class SpringAIConfig {
     public Advisor messageChatMemoryAdvisor(ChatMemory chatMemory) {
         return new MessageChatMemoryAdvisor(chatMemory);
     }
-
 
 
 

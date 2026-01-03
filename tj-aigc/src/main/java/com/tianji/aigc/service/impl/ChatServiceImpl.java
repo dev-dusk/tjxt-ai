@@ -1,9 +1,15 @@
 package com.tianji.aigc.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import com.tianji.aigc.config.SystemPromptConfig;
 import com.tianji.aigc.domain.vo.ChatEventVO;
 import com.tianji.aigc.enums.ChatEventTypeEnum;
 import com.tianji.aigc.service.ChatService;
+import com.tianji.aigc.tools.Constant;
+import com.tianji.aigc.tools.ToolResultHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -27,6 +33,7 @@ public class ChatServiceImpl implements ChatService {
     private final SystemPromptConfig systemPromptConfig;
     private static final Map<String, Boolean> GENERATE_STATUS = new ConcurrentHashMap<>();
     private final ChatMemory redisChatMemory;
+    private static final ChatEventVO STOP_EVENT = ChatEventVO.builder().eventType(ChatEventTypeEnum.STOP).build();
 
 
     @Override
@@ -34,11 +41,15 @@ public class ChatServiceImpl implements ChatService {
         // 获取对话id
         var conversationId = ChatService.getConversationId(sessionId);
         StringBuilder outputBuilder = new StringBuilder();
+        // 生成请求ID
+        var requestId = IdUtil.fastSimpleUUID();
 
         return chatClient.prompt()
                 .system(prompt -> prompt.text(systemPromptConfig.getChatSystemMessage().get())
                         .param("now", LocalDateTime.now()))
                 .advisors(advisorSpec -> advisorSpec.param(AbstractChatMemoryAdvisor.CHAT_MEMORY_CONVERSATION_ID_KEY, conversationId))
+                .toolContext(MapUtil.<String, Object>builder()
+                        .put(Constant.REQUEST_ID, requestId).build())
                 .user(question)
                 .stream()
                 .chatResponse()
@@ -48,6 +59,14 @@ public class ChatServiceImpl implements ChatService {
                 .doOnCancel(() -> saveStopHistoryRecord(conversationId, outputBuilder.toString()))
                 .takeWhile(s -> Optional.ofNullable(GENERATE_STATUS.get(sessionId)).orElse(false))
                 .map(response -> {
+                    // 对于响应结果进行处理，如果是最后一条数据，就把此次消息id放到内存中
+                    // 主要用于存储消息数据到 redis中，可以根据消息di获取的请求id，再通过请求id就可以获取到参数列表了
+                    // 从而解决，在历史聊天记录中没有外参数的问题
+                    String finishReason = response.getResult().getMetadata().getFinishReason();
+                    if (StrUtil.equals(finishReason, Constant.STOP)) {
+                        String messageId = response.getMetadata().getId();
+                        ToolResultHolder.put(messageId, Constant.REQUEST_ID, requestId);
+                    }
                     // 大模型的输出内容
                     String text = response.getResult().getOutput().getText();
                     outputBuilder.append(text);
@@ -56,8 +75,18 @@ public class ChatServiceImpl implements ChatService {
                             .eventType(ChatEventTypeEnum.DATA)
                             .build();
                 })
-                .concatWith(Flux.just(ChatEventVO.builder()
-                        .eventType(ChatEventTypeEnum.STOP).build()));
+                .concatWith(Flux.defer(() -> {
+                    var map = ToolResultHolder.get(requestId);
+                    if (CollUtil.isNotEmpty(map)) {
+                        ToolResultHolder.remove(requestId);
+                        ChatEventVO chatEventVO = ChatEventVO.builder()
+                                .eventData(map)
+                                .eventType(ChatEventTypeEnum.PARAM)
+                                .build();
+                        return Flux.just(chatEventVO);
+                    }
+                    return Flux.just(STOP_EVENT);
+                }));
     }
 
     private void saveStopHistoryRecord(String conversationId, String string) {
@@ -76,7 +105,7 @@ public class ChatServiceImpl implements ChatService {
     }
 
 
-
+    
 
 
 }

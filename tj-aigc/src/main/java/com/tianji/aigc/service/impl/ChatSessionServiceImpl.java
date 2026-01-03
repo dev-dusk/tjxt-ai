@@ -13,6 +13,7 @@ import com.tianji.aigc.enums.MessageTypeEnum;
 import com.tianji.aigc.mapper.ChatSessionMapper;
 import com.tianji.aigc.service.ChatService;
 import com.tianji.aigc.service.ChatSessionService;
+import com.tianji.aigc.utils.MyAssistantMessage;
 import com.tianji.common.utils.UserContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -80,10 +81,19 @@ public class ChatSessionServiceImpl extends ServiceImpl<ChatSessionMapper, ChatS
         List<Message> messages = chatMemory.get(conversationId, HISTORY_MESSAGE_COUNT);
         return StreamUtil.of( messages)
                 .filter(message -> message.getMessageType() == MessageType.ASSISTANT || message.getMessageType() == MessageType.USER)
-                .map((message -> MessageVO.builder()
-                        .content(message.getText())
-                        .type(MessageTypeEnum.valueOf(message.getMessageType().name()))
-                        .build()))
+                .map(message -> {
+                    if (message instanceof MyAssistantMessage) {
+                        return MessageVO.builder()
+                                .type(MessageTypeEnum.valueOf(message.getMessageType().name()))
+                                .content(message.getText())
+                                .params(((MyAssistantMessage) message).getParams())
+                                .build();
+                    }
+                    return MessageVO.builder()
+                            .content(message.getText())
+                            .type(MessageTypeEnum.valueOf(message.getMessageType().name()))
+                            .build();
+                })
                 .toList();
     }
 
