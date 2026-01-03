@@ -2,6 +2,7 @@ package com.tianji.aigc.service.impl;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.tianji.aigc.agent.AbstractAgent;
+import com.tianji.aigc.config.SystemPromptConfig;
 import com.tianji.aigc.domain.vo.ChatEventVO;
 import com.tianji.aigc.enums.AgentTypeEnum;
 import com.tianji.aigc.enums.ChatEventTypeEnum;
@@ -9,6 +10,7 @@ import com.tianji.aigc.service.Agent;
 import com.tianji.aigc.service.ChatService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
@@ -18,6 +20,10 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class AgentServiceImpl implements ChatService {
+
+    private final ChatClient openAiChatClient;
+    private final SystemPromptConfig systemPromptConfig;
+
     @Override
     public Flux<ChatEventVO> chat(String question, String sessionId) {
         String process = findAgentByType(AgentTypeEnum.ROUTE).process(question, sessionId);
@@ -40,6 +46,13 @@ public class AgentServiceImpl implements ChatService {
     }
 
 
+    @Override
+    public String chatText(String question) {
+        return openAiChatClient.prompt()
+                .system(promptSystemSpec -> promptSystemSpec.text(systemPromptConfig.getTextSystemMessage().get()))
+                .user(question)
+                .call().content();
+    }
 
     /**
      * 根据代理类型查找对应的Agent实例

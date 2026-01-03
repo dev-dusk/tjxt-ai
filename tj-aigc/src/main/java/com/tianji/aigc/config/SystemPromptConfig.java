@@ -26,6 +26,7 @@ public class SystemPromptConfig {
     private final AtomicReference<String> buyAgentSystemMessage = new AtomicReference<>();
     private final AtomicReference<String> consultAgentSystemMessage = new AtomicReference<>();
     private final AtomicReference<String> knowledgeAgentSystemMessage = new AtomicReference<>();
+    private final AtomicReference<String> textSystemMessage = new AtomicReference<>();
 
     @PostConstruct
     public void init() throws NacosException {
@@ -35,6 +36,7 @@ public class SystemPromptConfig {
         loadConfig(buyAgentSystemMessage, aiProperties.getSystem().getBuyAgent().getDataId());
         loadConfig(consultAgentSystemMessage, aiProperties.getSystem().getConsultAgent().getDataId());
         loadConfig(knowledgeAgentSystemMessage, aiProperties.getSystem().getKnowledgeAgent().getDataId());
+        loadConfig(textSystemMessage, aiProperties.getSystem().getText().getDataId());
     }
 
     private void loadConfig(AtomicReference<String> message, String dataId) throws NacosException {

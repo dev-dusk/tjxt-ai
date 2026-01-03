@@ -14,4 +14,8 @@ public interface ChatService {
 
     void stop(String sessionId);
 
+    default String chatText(String question) {
+        return "未实现";
+    }
+
 }

@@ -17,6 +17,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.beans.factory.annotation.Qualifier;
 import reactor.core.publisher.Flux;
 
 import java.util.Map;
@@ -29,7 +30,8 @@ public abstract class AbstractAgent implements Agent {
     @Resource
     private ChatSessionService chatSessionService;
     @Resource
-    private ChatClient chatClient;
+    @Qualifier("dashScopeChatClient")
+    private ChatClient dashScopeChatClient;
     @Resource
     private ChatMemory chatMemory;
 
@@ -112,7 +114,7 @@ public abstract class AbstractAgent implements Agent {
 
 
     private ChatClient.ChatClientRequestSpec getChatClientRequest(String sessionId, String requestId, String question) {
-        return chatClient.prompt()
+        return dashScopeChatClient.prompt()
                 .system(promptSystemSpec -> promptSystemSpec.text(systemMessage()).params(systemMessageParams()))
                 .advisors(advisorSpec -> advisorSpec.advisors(advisors()).params(advisorParams(sessionId, requestId)))
                 .tools(tools())

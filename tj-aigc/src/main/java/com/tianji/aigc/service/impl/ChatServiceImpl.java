@@ -10,6 +10,7 @@ import com.tianji.aigc.enums.ChatEventTypeEnum;
 import com.tianji.aigc.service.ChatService;
 import com.tianji.aigc.tools.Constant;
 import com.tianji.aigc.tools.ToolResultHolder;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -19,6 +20,7 @@ import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.beans.factory.annotation.Qualifier;
 import reactor.core.publisher.Flux;
 
 import java.time.LocalDateTime;
@@ -31,7 +33,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequiredArgsConstructor
 public class ChatServiceImpl implements ChatService {
 
-    private final ChatClient chatClient;
+    @Resource
+    @Qualifier("dashScopeChatClient")
+    private ChatClient dashScopeChatClient;
     private final SystemPromptConfig systemPromptConfig;
     private static final Map<String, Boolean> GENERATE_STATUS = new ConcurrentHashMap<>();
     private final ChatMemory redisChatMemory;
@@ -47,7 +51,7 @@ public class ChatServiceImpl implements ChatService {
         // 生成请求ID
         var requestId = IdUtil.fastSimpleUUID();
 
-        return chatClient.prompt()
+        return dashScopeChatClient.prompt()
                 .system(prompt -> prompt.text(systemPromptConfig.getChatSystemMessage().get())
                         .param("now", LocalDateTime.now()))
                 .advisors(advisorSpec -> advisorSpec
