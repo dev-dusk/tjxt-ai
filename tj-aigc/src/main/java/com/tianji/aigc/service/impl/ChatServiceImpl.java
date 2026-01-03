@@ -14,8 +14,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
@@ -34,6 +37,7 @@ public class ChatServiceImpl implements ChatService {
     private static final Map<String, Boolean> GENERATE_STATUS = new ConcurrentHashMap<>();
     private final ChatMemory redisChatMemory;
     private static final ChatEventVO STOP_EVENT = ChatEventVO.builder().eventType(ChatEventTypeEnum.STOP).build();
+    private final VectorStore vectorStore;
 
 
     @Override
@@ -47,7 +51,9 @@ public class ChatServiceImpl implements ChatService {
         return chatClient.prompt()
                 .system(prompt -> prompt.text(systemPromptConfig.getChatSystemMessage().get())
                         .param("now", LocalDateTime.now()))
-                .advisors(advisorSpec -> advisorSpec.param(AbstractChatMemoryAdvisor.CHAT_MEMORY_CONVERSATION_ID_KEY, conversationId))
+                .advisors(advisorSpec -> advisorSpec
+                        .advisors(new QuestionAnswerAdvisor(vectorStore, SearchRequest.builder().query("").topK(999).build()))
+                        .param(AbstractChatMemoryAdvisor.CHAT_MEMORY_CONVERSATION_ID_KEY, conversationId))
                 .toolContext(MapUtil.<String, Object>builder()
                         .put(Constant.REQUEST_ID, requestId).build())
                 .user(question)
