@@ -68,4 +68,12 @@ public class RedisChatMemory implements ChatMemory {
         return prefix + conversationId;
     }
 
+    public void optimization(String conversationId) {
+        var redisKey = this.getKey(conversationId);
+        var listOps = this.stringRedisTemplate.boundListOps(redisKey);
+        // 从Redis列表右侧弹出2个元素
+        listOps.rightPop(2);
+    }
+
+
 }

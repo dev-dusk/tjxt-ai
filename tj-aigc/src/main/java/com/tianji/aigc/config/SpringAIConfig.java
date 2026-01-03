@@ -22,10 +22,11 @@ public class SpringAIConfig {
     public ChatClient chatClient(ChatClient.Builder chatClientBuilder,
                                  Advisor loggerAdvisor,
                                  Advisor messageChatMemoryAdvisor,
-                                 CourseTools courseTools) {
+                                 CourseTools courseTools,
+                                 Advisor recordOptimizationAdvisor) {
         return chatClientBuilder
-                .defaultAdvisors(loggerAdvisor, messageChatMemoryAdvisor)
-                .defaultTools(courseTools)
+                .defaultAdvisors(loggerAdvisor, messageChatMemoryAdvisor, recordOptimizationAdvisor)
+//                .defaultTools(courseTools)
                 .build();
     }
 
